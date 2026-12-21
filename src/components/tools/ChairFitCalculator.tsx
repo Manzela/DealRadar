@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { CHAIR_SPECS, evaluateChairFit } from '@/lib/tools/chair-specs';
+import { Check } from 'lucide-react';
 import { formatPrice } from '@/lib/utils/format';
 import { SponsoredBadge } from '@/components/deals/SponsoredBadge';
 
@@ -109,16 +110,17 @@ export function ChairFitCalculator({
                   <p className="mt-1 text-sm text-zinc-600">{t(`notes.${spec.id}`)}</p>
                   <ul className="mt-3 flex flex-wrap gap-3 text-xs text-zinc-600">
                     <li>{t('armrestRange', { min: spec.armrestMinCm, max: spec.armrestMaxCm })}</li>
-                    <li>
-                      {t('seatHeightRange', { min: spec.seatHeightMinCm, max: spec.seatHeightMaxCm })}{' '}
-                      {ergoSeatMatch ? '✓' : '·'}
+                    <li className="inline-flex items-center gap-1">
+                      <span>{t('seatHeightRange', { min: spec.seatHeightMinCm, max: spec.seatHeightMaxCm })}</span>
+                      {ergoSeatMatch ? <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden /> : <span aria-hidden>·</span>}
                     </li>
-                    <li>
-                      {t('heightRange', { min: spec.recommendedMinHeightCm, max: spec.recommendedMaxHeightCm })}{' '}
-                      {heightMatch ? '✓' : '·'}
+                    <li className="inline-flex items-center gap-1">
+                      <span>{t('heightRange', { min: spec.recommendedMinHeightCm, max: spec.recommendedMaxHeightCm })}</span>
+                      {heightMatch ? <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden /> : <span aria-hidden>·</span>}
                     </li>
-                    <li>
-                      {t('depthFrom', { cm: spec.seatDepthCm + 8 })} {depthFit ? '✓' : '·'}
+                    <li className="inline-flex items-center gap-1">
+                      <span>{t('depthFrom', { cm: spec.seatDepthCm + 8 })}</span>
+                      {depthFit ? <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden /> : <span aria-hidden>·</span>}
                     </li>
                   </ul>
                 </div>

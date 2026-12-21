@@ -7,7 +7,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRouter, Link } from '@/i18n/routing';
+import { usePathname, useRouter, Link } from '@/i18n/routing';
 import { SmartImage as Image } from '@/components/deals/SmartImage';
 import { Search } from 'lucide-react';
 import { useLocation } from '@/components/layout/LocationContext';
@@ -60,12 +60,23 @@ export function SearchBar({ variant = 'header' }: { variant?: 'header' | 'hero' 
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const { location } = useLocation();
 
   const [q, setQ] = useState('');
   const [results, setResults] = useState<SearchResult>(EMPTY);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // Clear stale search input when navigating away from /search so old queries
+  // do not linger inside the global header on the homepage or voucher hubs.
+  useEffect(() => {
+    if (!pathname.startsWith('/search')) {
+      setQ('');
+      setResults(EMPTY);
+      setOpen(false);
+    }
+  }, [pathname]);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController>();
   const rootRef = useRef<HTMLDivElement>(null);

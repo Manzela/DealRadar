@@ -69,6 +69,9 @@ describe('programmes.repo', () => {
       [
         {
           programme_id: 127459,
+          name: 'Renogy DE',
+          logo_url: 'https://ui.awin.com/images/upload/merchant/profile/127459.png',
+          display_url: 'https://de.renogy.com',
           commission_min_pct: '5.5',
           commission_max_pct: 10,
           approval_rate: 92.5,
@@ -76,6 +79,7 @@ describe('programmes.repo', () => {
         },
         {
           programme_id: '127701',
+          logo_url: 'http://insecure.example/logo.png',
           commission_min_pct: 2,
           commission_max_pct: null,
           approval_rate: '',
@@ -95,6 +99,9 @@ describe('programmes.repo', () => {
     expect(map.size).toBe(2);
     expect(map.get('127459')).toEqual({
       programmeId: '127459',
+      name: 'Renogy DE',
+      logoUrl: 'https://ui.awin.com/images/upload/merchant/profile/127459.png',
+      displayUrl: 'https://de.renogy.com/',
       commissionMinPct: 5.5,
       commissionMaxPct: 10,
       approvalRate: 92.5,
@@ -102,6 +109,9 @@ describe('programmes.repo', () => {
     });
     expect(map.get('127701')).toEqual({
       programmeId: '127701',
+      name: null,
+      logoUrl: null,
+      displayUrl: null,
       commissionMinPct: 2,
       commissionMaxPct: null,
       approvalRate: null,

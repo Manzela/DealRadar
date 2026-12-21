@@ -23,6 +23,7 @@ const { normalizeBrand } = require('./brand-normalize.cjs');
 const { isGiftCardProduct, nameOverrideCategory } = require('./awin-category.cjs');
 const { isRestrictedProductText } = require('./brand-safety.cjs');
 const { isValidRawMerchantItemId, buildCollisionSafeDealSlug } = require('./product-id.cjs');
+const { cleanDisplayText } = require('./text-sanitize.cjs');
 
 const PRICE_RE = /^(\d+(?:[.,]\d+)?) ?([A-Z]{3})$/;
 
@@ -243,7 +244,7 @@ function normalizeEnhancedRow(g, ctx) {
     : baseAttrs;
 
   const productId = `awin:${ctx.country}:adv${advertiserId}:${id}`;
-  const productName = g('title').trim();
+  const productName = cleanDisplayText(g('title'));
 
   return {
     product_id: productId,

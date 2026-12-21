@@ -28,7 +28,7 @@ export async function HeroBanner() {
       {/* Light peach card — keeps the radar's round, light-orange dish clearly
           readable (a strong orange glow washes the circle out, leaving only the
           dark sweep wedge, so we keep the background light here). */}
-      <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-[#FFF7F1] via-[#FFF0E6] to-[#FFE6D5]">
+      <div className="overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-br from-[#FFF7F1] via-[#FFF0E6] to-[#FFE6D5]">
         <div className="grid items-stretch gap-6 px-6 py-[30px] md:grid-cols-[1fr_1fr] md:px-10">
           <div>
             <h1 className="text-3xl font-bold leading-tight tracking-tight text-zinc-900 sm:text-4xl">
@@ -68,7 +68,7 @@ export async function HeroBanner() {
                 track the radar at every screen size. Radar PNG is label-free
                 (scripts/strip-labels.cjs) — the badges are real HTML now, so
                 they're crisp and consistent (no baked-in white-hole artifacts). */}
-            <div className="absolute inset-y-0 left-1/2 aspect-square -translate-x-1/2">
+            <div className="absolute inset-y-0 left-1/2 aspect-square max-w-full -translate-x-1/2">
               <Image
                 src="/hero-radar.png"
                 alt=""
@@ -80,7 +80,7 @@ export async function HeroBanner() {
               {/* Badges spread around the dish (top, right, lower-left). Tune
                   each one's two position utilities to taste. */}
               <span className="absolute left-[44%] top-[4%] -translate-x-1/2 rounded-lg bg-accent px-2.5 py-1 text-sm font-bold text-white shadow-md">-70%</span>
-              <span className="absolute right-[-2%] top-[44%] rounded-lg bg-accent px-2.5 py-1 text-sm font-bold text-white shadow-md">-50%</span>
+              <span className="absolute right-[2%] top-[44%] rounded-lg bg-accent px-2.5 py-1 text-sm font-bold text-white shadow-md">-50%</span>
               <span className="absolute bottom-[12%] left-[6%] rounded-lg bg-accent px-2.5 py-1 text-sm font-bold text-white shadow-md">-30%</span>
             </div>
           </div>

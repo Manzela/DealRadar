@@ -1,10 +1,9 @@
 'use client';
 
-import { type ReactNode } from 'react';
 import { SmartImage as Image } from '@/components/deals/SmartImage';
 import Link from 'next/link';
 import { useTranslations, useLocale } from 'next-intl';
-import { Ticket } from 'lucide-react';
+import { ExternalLink, Ticket } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { PriceHeatBar } from './PriceHeatBar';
@@ -12,6 +11,7 @@ import { PriceAlertButton } from './PriceAlertButton';
 import { DealIndexBadge } from './DealIndexBadge';
 import { SponsoredBadge } from './SponsoredBadge';
 import { DealGoButton } from './DealGoButton';
+import { MerchantLogo } from './MerchantLogo';
 import { useVoucherExpired } from './voucher-client';
 import { formatPrice, formatDiscount } from '@/lib/utils/format';
 import { priceWindow, priceSeries } from '@/lib/utils/price-history';
@@ -98,28 +98,26 @@ export function DealCard({
         {deal.dealIndex != null && <DealIndexBadge score={deal.dealIndex} />}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
+      <div className="flex flex-1 flex-col p-4">
+        <div className="mb-1.5 flex min-w-0 items-center gap-2 text-xs text-zinc-600">
+          <MerchantLogo name={deal.shopName} logoUrl={deal.shopLogoUrl} size="xs" />
+          <span className="truncate font-medium">{displayShopName(deal.shopName)}</span>
+        </div>
+
         <Link
           href={dealPageUrl}
-          className="line-clamp-2 cursor-pointer text-sm font-medium leading-snug transition-colors hover:text-accent"
+          className="line-clamp-2 min-h-[2.5rem] cursor-pointer text-sm font-semibold leading-snug text-zinc-900 transition-colors hover:text-accent-hover"
         >
           {deal.productName}
         </Link>
-        <div className="flex items-center gap-2 text-xs text-zinc-500">
-          {deal.shopLogoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- tiny logos, arbitrary hosts
-            <img src={deal.shopLogoUrl} alt="" className="h-4 w-4 rounded-sm object-contain" />
-          )}
-          <span>{displayShopName(deal.shopName)}</span>
-        </div>
 
-        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-2">
-          <span className="text-lg font-semibold text-zinc-900">
+        <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <span className="text-lg font-bold tabular-nums text-zinc-900">
             {formatPrice(deal.salePrice, deal.currency, locale)}
           </span>
           {deal.discountPercent > 0 && (
-            <span className="inline-flex items-baseline gap-1 text-zinc-500">
-              <s className="text-sm">
+            <span className="inline-flex flex-wrap items-baseline gap-1 text-zinc-500">
+              <s className="text-sm tabular-nums">
                 {formatPrice(deal.originalPrice, deal.currency, locale)}
               </s>
               {basisLabel && <span className="text-[11px] leading-tight">({basisLabel})</span>}
@@ -129,7 +127,7 @@ export function DealCard({
         {/* Regular-price rows: the last RECORDED deal price as honest context
             ("wait for the next one?") — only when our own history saw one. */}
         {deal.discountPercent <= 0 && deal.lastDealPrice != null && deal.lastDealDay && (
-          <p className="text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-zinc-500">
             {t('lastDeal', {
               price: formatPrice(deal.lastDealPrice, deal.currency, locale),
               date: new Date(`${deal.lastDealDay}T00:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
@@ -138,79 +136,82 @@ export function DealCard({
         )}
 
         {activeVoucher && (
-          <p className="flex flex-wrap items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900">
-            <Ticket className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden />
-            <span>
-              {t('voucherEffectivePrice')}:{' '}
-              <strong>{formatPrice(activeVoucher.effectivePrice, deal.currency, locale)}</strong>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-orange-200/80 bg-accent-soft/80 px-2.5 py-1.5 text-xs text-zinc-800">
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <Ticket className="h-3.5 w-3.5 shrink-0 text-accent-hover" aria-hidden />
+              <span className="truncate">
+                {t('voucherEffectivePrice')}:{' '}
+                <strong className="font-semibold tabular-nums text-zinc-900">
+                  {formatPrice(activeVoucher.effectivePrice, deal.currency, locale)}
+                </strong>
+              </span>
             </span>
-            <span className="rounded border border-dashed border-amber-400 bg-white px-1.5 font-mono font-bold tracking-wide">
+            <span className="shrink-0 rounded border border-dashed border-accent/50 bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-zinc-900">
               {activeVoucher.code}
             </span>
-          </p>
+          </div>
         )}
 
-        {/* Same cardiogram as the detail page: recorded `series` renders the
-            real curve; without ≥2 varying days PriceHeatBar self-selects range
-            mode and the rangeCaptionLabel, so a synthetic line is never
-            captioned as measured history [FR-4.4]. */}
-        <PriceHeatBar
-          window={pw}
-          series={series}
-          currency={deal.currency}
-          locale={locale}
-          captionLabel={t('priceHistory')}
-          rangeCaptionLabel={t('priceRangeTitle')}
-          todayLabel={t('today')}
-        />
-
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <SponsoredBadge />
-        </div>
-        {deal.voucher ? (
-          <DealGoButton
-            href={voucherHref}
-            regularHref={href}
-            label={t('voucherCopyAndGo')}
-            regularLabel={t('goToShop', { shop: displayShopName(deal.shopName) })}
-            voucherCode={deal.voucher.code}
-            voucherEndsAt={deal.voucher.endsAt}
-            voucherExpiredOverride={voucherExpired}
-            onVoucherExpired={() => setVoucherExpired(true)}
-            copiedLabel={t('voucherCopied')}
-            analyticsSource="card"
-            analyticsList={listName ?? 'grid'}
-            analyticsItem={gaItemAttr(deal)}
-            className="mt-1 inline-flex min-h-9 flex-wrap items-center justify-center gap-1.5 rounded-lg bg-accent px-2 py-1 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+        <div className="mt-auto flex flex-col gap-2 pt-3">
+          {/* Same cardiogram as the detail page: recorded `series` renders the
+              real curve; without ≥2 varying days PriceHeatBar self-selects range
+              mode and the rangeCaptionLabel, so a synthetic line is never
+              captioned as measured history [FR-4.4]. */}
+          <PriceHeatBar
+            window={pw}
+            series={series}
+            currency={deal.currency}
+            locale={locale}
+            captionLabel={t('priceHistory')}
+            rangeCaptionLabel={t('priceRangeTitle')}
+            todayLabel={t('today')}
           />
-        ) : (
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener nofollow sponsored"
-            data-analytics-event="cta_go_to_deal"
-            data-analytics-source="card"
-            data-analytics-list={listName}
-            data-analytics-item={gaItemAttr(deal)}
-            className="mt-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-accent text-sm font-medium text-white transition-colors hover:bg-accent-hover"
-          >
-            {t.rich('goToDeal', {
-              shop: displayShopName(deal.shopName),
-              chip: (chunks: ReactNode) => (
-                <span className="rounded-md bg-white px-2 py-1 font-semibold text-accent">{chunks}</span>
-              ),
-            })}
-          </a>
-        )}
-        <p className="mt-1 whitespace-nowrap text-center text-[8.5px] tracking-[-0.02em] leading-tight text-zinc-500">{t('priceNote')}</p>
 
-        <PriceAlertButton
-          productId={deal.productId}
-          productName={deal.productName}
-          price={deal.salePrice}
-          currency={deal.currency}
-          available={alertsAvailable}
-        />
+          <div className="flex items-center justify-between gap-2">
+            <SponsoredBadge />
+          </div>
+          {deal.voucher ? (
+            <DealGoButton
+              href={voucherHref}
+              regularHref={href}
+              label={t('voucherCopyAndGo')}
+              regularLabel={t('goToShop', { shop: displayShopName(deal.shopName) })}
+              voucherCode={deal.voucher.code}
+              voucherEndsAt={deal.voucher.endsAt}
+              voucherExpiredOverride={voucherExpired}
+              onVoucherExpired={() => setVoucherExpired(true)}
+              copiedLabel={t('voucherCopied')}
+              analyticsSource="card"
+              analyticsList={listName ?? 'grid'}
+              analyticsItem={gaItemAttr(deal)}
+              showCodePill={false}
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-accent-hover px-3 text-sm font-semibold text-white transition-colors hover:bg-accent-deep"
+            />
+          ) : (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener nofollow sponsored"
+              data-analytics-event="cta_go_to_deal"
+              data-analytics-source="card"
+              data-analytics-list={listName}
+              data-analytics-item={gaItemAttr(deal)}
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-accent-hover px-3 text-sm font-semibold text-white transition-colors hover:bg-accent-deep"
+            >
+              <span className="truncate">{t('goToShop', { shop: displayShopName(deal.shopName) })}</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
+            </a>
+          )}
+          <p className="text-center text-[11px] leading-snug text-zinc-500">{t('priceNote')}</p>
+
+          <PriceAlertButton
+            productId={deal.productId}
+            productName={deal.productName}
+            price={deal.salePrice}
+            currency={deal.currency}
+            available={alertsAvailable}
+          />
+        </div>
       </div>
     </Card>
   );

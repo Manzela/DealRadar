@@ -12,7 +12,11 @@
     "heroCta": "Søk",
     "topDeals": "Beste tilbud i {country}",
     "noDeals": "Ingen tilbud for din plassering ennå. Kom tilbake snart.",
-    "viewAllDeals": "Se alle tilbud"
+    "viewAllDeals": "Se alle tilbud",
+    "loadMore": "Last inn flere tilbud",
+    "loadingMore": "Laster inn tilbud…",
+    "showingCount": "{shown} av {total} tilbud",
+    "browseWithFilters": "Filtrer og sorter"
   },
   "categories": {
     "heading": "Bla gjennom etter kategori",
@@ -139,7 +143,8 @@
     "maxPrice": "Maksimumspris",
     "shop": "Butikk",
     "allShops": "Alle butikker",
-    "sortRandom": "Tilfeldig"
+    "sortRandom": "Tilfeldig",
+    "sortFeatured": "Anbefalt"
   },
   "geo": {
     "promptTitle": "Vise tilbud i nærheten?",

@@ -14,6 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { repairMojibake } = require('./lib/text-encoding.cjs');
+const { cleanDisplayText } = require('./lib/text-sanitize.cjs');
 const { matchAndUnlockAllowlistDeals } = require('./lib/promo-match.cjs');
 const { isValidPostgrestPrintableId, quotePostgrestInValue } = require('./lib/product-id.cjs');
 const {
@@ -318,8 +319,8 @@ function mergeWithRevocations(incoming, existingRevokedRows = [], explicitRevoca
     if (key) seenKeys.add(key);
     const isRevoked = revokedIds.has(p.promotion_id) || (key ? revokedKeys.has(key) : false);
 
-    let title = p.title;
-    let description = p.description;
+    let title = cleanDisplayText(p.title);
+    let description = p.description == null ? null : cleanDisplayText(p.description) || null;
     if (!isRevoked && p.code) {
       const advRevoked = revokedByAdv.get(String(p.advertiser_id));
       if (advRevoked && advRevoked.size > 0) {

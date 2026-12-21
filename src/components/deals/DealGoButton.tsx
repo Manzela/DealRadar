@@ -25,6 +25,8 @@ export interface DealGoButtonProps {
   /** Optional external expiry override when a parent component synchronizes price + CTA state. */
   voucherExpiredOverride?: boolean;
   onVoucherExpired?: () => void;
+  /** When false (browse cards that already display the dashed code chip above), keeps the CTA one crisp line unless copy fails. */
+  showCodePill?: boolean;
 }
 
 /**
@@ -47,6 +49,7 @@ export function DealGoButton({
   className,
   voucherExpiredOverride,
   onVoucherExpired,
+  showCodePill = true,
 }: DealGoButtonProps) {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -108,10 +111,13 @@ export function DealGoButton({
       data-analytics-item={analyticsItem}
       className={className}
     >
-      <span>{activeLabel}</span>
-      {activeCode && (
+      {activeCode && !showCodePill && !copyFailed && (
+        copied ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden /> : <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      )}
+      <span className="truncate">{activeLabel}</span>
+      {activeCode && (showCodePill || copyFailed) && (
         <span
-          className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold tracking-wide select-all ${
+          className={`inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold tracking-wide select-all ${
             copyFailed ? 'bg-amber-200 text-zinc-900 ring-1 ring-white' : 'bg-white/20'
           }`}
         >
@@ -119,7 +125,7 @@ export function DealGoButton({
           {activeCode}
         </span>
       )}
-      <ExternalLink className="h-3.5 w-3.5 opacity-80" aria-hidden />
+      <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
     </a>
   );
 }

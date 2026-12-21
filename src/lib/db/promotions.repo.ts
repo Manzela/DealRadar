@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabase, supabaseConfigured } from './supabase';
+import textSanitize from '../../../scripts/lib/text-sanitize.cjs';
 
 export interface MerchantPromotion {
   promotionId: string;
@@ -27,8 +28,8 @@ function fromPromoRow(r: Record<string, unknown>): MerchantPromotion {
     advertiserId: String(r.advertiser_id),
     advertiserName: (r.advertiser_name as string) ?? null,
     code: (r.code as string) ?? null,
-    title: String(r.title ?? ''),
-    description: (r.description as string) ?? null,
+    title: textSanitize.cleanDisplayText(String(r.title ?? '')),
+    description: r.description == null ? null : textSanitize.cleanDisplayText(String(r.description)) || null,
     discountType: (r.discount_type as string) ?? null,
     discountValue: r.discount_value == null ? null : Number(r.discount_value),
     minSpend: r.min_spend == null ? null : Number(r.min_spend),

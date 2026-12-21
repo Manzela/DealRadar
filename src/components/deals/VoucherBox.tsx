@@ -108,15 +108,15 @@ export function VoucherBox({
   const hasSavingsBadge = savingsEur != null && Number.isFinite(savingsEur) && savingsEur > 0;
 
   return (
-    <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-zinc-800">
+    <div className="mb-4 rounded-xl border border-orange-200/80 bg-accent-soft/60 p-4 text-sm text-zinc-800">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 font-semibold text-amber-900">
-          <Ticket className="h-4 w-4 shrink-0 text-amber-700" aria-hidden />
+        <div className="flex items-center gap-2 font-semibold text-zinc-900">
+          <Ticket className="h-4 w-4 shrink-0 text-accent-hover" aria-hidden />
           <span>{labels.heading}</span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {hasSavingsBadge && (
-            <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+            <span className="rounded-md bg-white px-2 py-0.5 text-xs font-semibold tabular-nums text-accent-hover ring-1 ring-orange-200">
               -{formatPrice(savingsEur, currency, locale)}
             </span>
           )}
@@ -143,8 +143,8 @@ export function VoucherBox({
           onClick={handleCodeButtonClick}
           title={code}
           aria-label={`${labels.copyAndGo}: ${code}`}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed bg-white px-3 py-1.5 font-mono text-sm font-bold tracking-wide text-zinc-900 transition hover:border-amber-600 hover:bg-amber-50 ${
-            copyFailed ? 'border-amber-700 ring-2 ring-amber-500/60 select-all' : 'border-amber-400'
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed bg-white px-3 py-1.5 font-mono text-sm font-bold tracking-wide text-zinc-900 transition hover:border-accent-hover hover:bg-accent-soft/40 ${
+            copyFailed ? 'border-accent-hover ring-2 ring-accent/50 select-all' : 'border-accent/50'
           }`}
         >
           <span ref={codeTextRef} className="select-all">
@@ -153,7 +153,7 @@ export function VoucherBox({
           {copied ? (
             <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden />
           ) : (
-            <Copy className="h-3.5 w-3.5 text-amber-700" aria-hidden />
+            <Copy className="h-3.5 w-3.5 text-accent-hover" aria-hidden />
           )}
         </button>
         <a

@@ -78,11 +78,11 @@ export function PriceHeatBar({
   const dotTop = (y(window.current) / VB_H) * 100;
 
   return (
-    <div className="mt-1 rounded-xl border border-zinc-200/70 bg-gradient-to-b from-white to-zinc-50/60 p-2 shadow-sm ring-1 ring-zinc-900/5">
+    <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-2.5">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <p className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">{caption}</p>
-        <p className="text-[10px] font-semibold tabular-nums text-zinc-600">
-          {todayLabel} <span className="text-accent">{today}</span>
+        <p className="min-w-0 truncate text-[10px] font-medium uppercase tracking-wide text-zinc-500">{caption}</p>
+        <p className="shrink-0 whitespace-nowrap text-[10px] font-semibold tabular-nums text-zinc-600">
+          {todayLabel} <span className="text-accent-hover">{today}</span>
         </p>
       </div>
       <div className="flex h-12 gap-1.5">

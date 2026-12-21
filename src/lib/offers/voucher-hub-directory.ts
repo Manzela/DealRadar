@@ -6,6 +6,7 @@ import { slugify } from '@/lib/utils/slug';
 
 export interface VoucherHubDirectoryEntry {
   slug: string;
+  advertiserId: string | null;
   name: string;
   activeCount: number;
   revokedCount: number;
@@ -44,7 +45,7 @@ export function buildVoucherHubDirectory(
 ): VoucherHubDirectoryEntry[] {
   const groupedPromos = new Map<
     string,
-    { slug: string; name: string; realName: string | null; rows: CompactHubPromotionSummary[] }
+    { slug: string; advertiserId: string | null; name: string; realName: string | null; rows: CompactHubPromotionSummary[] }
   >();
   for (const p of promos) {
     const key = p.advertiserId || slugify(p.advertiserName || 'merchant');
@@ -55,6 +56,7 @@ export function buildVoucherHubDirectory(
     // so localized labels like "Händler 42" never generate dead `/gutscheine/handler-42` links.
     const slug = realName ? slugify(realName) : slugify(p.advertiserId || 'merchant');
     if (existing) {
+      if (!existing.advertiserId && p.advertiserId) existing.advertiserId = p.advertiserId;
       if (!existing.realName && p.advertiserName) {
         existing.realName = p.advertiserName;
         existing.name = p.advertiserName;
@@ -62,7 +64,7 @@ export function buildVoucherHubDirectory(
       }
       existing.rows.push(p);
     } else {
-      groupedPromos.set(key, { slug, name, realName, rows: [p] });
+      groupedPromos.set(key, { slug, advertiserId: p.advertiserId || null, name, realName, rows: [p] });
     }
   }
 
@@ -74,6 +76,7 @@ export function buildVoucherHubDirectory(
     const bestTitle = pickBestTitle(active, revoked, group.name);
     const prev = byMerchant.get(group.slug);
     if (prev) {
+      if (!prev.advertiserId && group.advertiserId) prev.advertiserId = group.advertiserId;
       prev.activeCount += active.length;
       prev.revokedCount += revoked.length;
       const descriptiveActive = active.find(isDistinctFromCode)?.title;
@@ -85,6 +88,7 @@ export function buildVoucherHubDirectory(
     } else {
       byMerchant.set(group.slug, {
         slug: group.slug,
+        advertiserId: group.advertiserId,
         name: group.name,
         activeCount: active.length,
         revokedCount: revoked.length,

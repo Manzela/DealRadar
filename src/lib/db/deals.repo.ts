@@ -16,6 +16,7 @@ import { randomSeed } from '../utils/rng';
 import type { CategorySlug, CountryCode, DealQuery, NormalizedDeal } from '../providers/types';
 import { ACTIVE_COUNTRIES, isActiveCountry, SITEMAP_ACTIVE_COUNTRIES, SITEMAP_MAX_DEAL_URLS } from '../geo/countries';
 import variantFamily from '../../../scripts/lib/variant-family.cjs';
+import textSanitize from '../../../scripts/lib/text-sanitize.cjs';
 
 const TABLE = 'deals';
 
@@ -68,7 +69,8 @@ export function toRow(d: NormalizedDeal) {
 
 function fromRow(r: Record<string, unknown>): NormalizedDeal {
   const productId = r.product_id as string;
-  const productName = r.product_name as string;
+  const rawProductName = r.product_name as string;
+  const productName = textSanitize.cleanDisplayText(rawProductName) || rawProductName;
   const slug = (r.slug as string) || `${slugify(productName)}-${productId.replace(/[^a-z0-9]/gi, '-')}`;
   // has_usable_image is false when the image checker found this exact URL dead
   // (scripts/check-deal-images.cjs). Rendering it would show the image proxy's
@@ -125,7 +127,7 @@ export interface DealFilters extends DealQuery {
   merchantId?: string;
   minPrice?: number;
   maxPrice?: number;
-  sort?: 'discount' | 'price-asc' | 'price-desc' | 'newest' | 'random';
+  sort?: 'featured' | 'discount' | 'price-asc' | 'price-desc' | 'newest' | 'random';
   /** Stable shuffle seed for sort:'random' — pagination links carry it so
    *  pages 2…n continue the SAME shuffle instead of re-rolling per request. */
   seed?: number;
@@ -374,14 +376,21 @@ export async function dealsByIds(productIds: string[]): Promise<NormalizedDeal[]
 export async function countDeals(country: CountryCode): Promise<number> {
   if (!isActiveCountry(country)) return 0;
   if (!supabaseConfigured()) {
-    return (await fetchDealsAcrossProviders({ country, limit: 500 })).length;
+    const deals = (await fetchDealsAcrossProviders({ country, limit: 500 })).filter(
+      (d) => !d.hidden && Boolean(d.imageUrl) && d.salePrice >= 2 && d.discountPercent <= 85,
+    );
+    return collapseVariantFamilies(deals).length;
   }
   const { count, error } = await supabase()
     .from(TABLE)
     .select('product_id', { count: 'exact', head: true })
     .in('country', ACTIVE_COUNTRIES)
     .eq('country', country)
-    .eq('hidden', false);
+    .eq('hidden', false)
+    .eq('has_usable_image', true)
+    .eq('variant_primary', true)
+    .gte('sale_price', 2)
+    .lte('discount_percent', 85);
   if (error) {
     console.error('[deals.repo] countDeals failed (counter hidden):', error.message);
     return 0;

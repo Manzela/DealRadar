@@ -12,7 +12,11 @@
     "heroCta": "Hae",
     "topDeals": "Parhaat tarjoukset – {country}",
     "noDeals": "Sijainnillesi ei ole vielä tarjouksia. Tarkista pian uudelleen.",
-    "viewAllDeals": "Näytä kaikki tarjoukset"
+    "viewAllDeals": "Näytä kaikki tarjoukset",
+    "loadMore": "Lataa lisää tarjouksia",
+    "loadingMore": "Ladataan tarjouksia…",
+    "showingCount": "{shown} / {total} tarjousta",
+    "browseWithFilters": "Suodata ja järjestä"
   },
   "categories": {
     "heading": "Selaa kategorioittain",
@@ -139,7 +143,8 @@
     "maxPrice": "Enimmäishinta",
     "shop": "Kauppa",
     "allShops": "Kaikki kaupat",
-    "sortRandom": "Satunnainen"
+    "sortRandom": "Satunnainen",
+    "sortFeatured": "Suositellut"
   },
   "geo": {
     "promptTitle": "Näytetäänkö tarjoukset lähelläsi?",

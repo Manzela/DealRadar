@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { getJoinedProgrammeKpisResult } from '@/lib/db/programmes.repo';
+import { getJoinedProgrammeKpisResult, resolveMerchantBranding } from '@/lib/db/programmes.repo';
 import { supabaseConfigured } from '@/lib/db/supabase';
 import { resolveVerifiedOffer } from '@/lib/offers/resolve-verified-offer';
 import { resolveHubPromotionPresentation } from '@/lib/offers/hub-promotion-presentation';
@@ -18,6 +18,7 @@ import {
 } from '@/lib/offers/voucher-hub-cache';
 import { VoucherBox } from '@/components/deals/VoucherBox';
 import { MerchantHubDealOffer } from '@/components/deals/MerchantHubDealOffer';
+import { MerchantLogo } from '@/components/deals/MerchantLogo';
 import { SponsoredBadge } from '@/components/deals/SponsoredBadge';
 import { gaItemAttr, gaPromoItemAttr } from '@/lib/analytics/items';
 import { formatPrice } from '@/lib/utils/format';
@@ -90,15 +91,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MerchantVoucherHubPage({ params }: Props) {
   headers();
   setRequestLocale(params.locale);
-  const [t, resolved] = await Promise.all([
+  const [t, resolved, joinedKpisRes] = await Promise.all([
     getTranslations({ locale: params.locale, namespace: 'vouchersHub' }),
     getResolvedMerchantHubForRequest(params.merchant),
+    getJoinedKpisForRequest(),
   ]);
   if (resolved.notFound) {
     notFound();
   }
   const base = siteUrl();
   const { merchantName, activePromos, revokedPromos, pricingPool, dealsByAdvertiser, scopedDeals } = resolved;
+  const primaryAdvId = activePromos[0]?.advertiserId ?? revokedPromos[0]?.advertiserId ?? scopedDeals[0]?.merchantId ?? null;
+  const branding = resolveMerchantBranding(joinedKpisRes.kpis, {
+    advertiserId: primaryAdvId,
+    shopName: merchantName,
+  });
   const renderNow = new Date();
 
   return (
@@ -110,11 +117,17 @@ export default async function MerchantVoucherHubPage({ params }: Props) {
         › <span>{merchantName}</span>
       </nav>
 
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          {t('merchantTitle', { merchant: merchantName })}
-        </h1>
-        <p className="mt-2 text-sm text-zinc-600">{t('merchantSubtitle')}</p>
+      <header className="mb-8 flex items-start gap-4">
+        <MerchantLogo name={merchantName} logoUrl={branding.logoUrl} size="md" className="mt-1" />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+            {t('merchantTitle', { merchant: merchantName })}
+          </h1>
+          {branding.displayHost && (
+            <p className="mt-0.5 text-xs font-medium text-zinc-500">{branding.displayHost}</p>
+          )}
+          <p className="mt-1.5 text-sm text-zinc-600">{t('merchantSubtitle')}</p>
+        </div>
       </header>
 
       <section className="space-y-4">
@@ -167,7 +180,7 @@ export default async function MerchantVoucherHubPage({ params }: Props) {
               );
             }
             return (
-              <div key={promo.promotionId} className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-sm">
+              <div key={promo.promotionId} className="rounded-xl border border-orange-200/80 bg-accent-soft/50 p-4 text-sm">
                 <div className="flex items-start justify-between gap-3">
                   <p className="min-w-0 flex-1 font-semibold text-zinc-900">{promo.title}</p>
                   <SponsoredBadge className="shrink-0" />

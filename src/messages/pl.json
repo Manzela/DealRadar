@@ -12,7 +12,11 @@
     "heroCta": "Szukaj",
     "topDeals": "Najlepsze okazje w {country}",
     "noDeals": "Brak okazji dla Twojej lokalizacji. Zajrzyj wkrótce.",
-    "viewAllDeals": "Zobacz wszystkie okazje"
+    "viewAllDeals": "Zobacz wszystkie okazje",
+    "loadMore": "Wczytaj więcej ofert",
+    "loadingMore": "Ładowanie ofert…",
+    "showingCount": "{shown} z {total} ofert",
+    "browseWithFilters": "Filtruj i sortuj"
   },
   "categories": {
     "heading": "Przeglądaj według kategorii",
@@ -139,7 +143,8 @@
     "maxPrice": "Cena maksymalna",
     "shop": "Sklep",
     "allShops": "Wszystkie sklepy",
-    "sortRandom": "Losowo"
+    "sortRandom": "Losowo",
+    "sortFeatured": "Polecane"
   },
   "geo": {
     "promptTitle": "Pokazać okazje w pobliżu?",

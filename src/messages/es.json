@@ -12,7 +12,11 @@
     "heroCta": "Buscar",
     "topDeals": "Mejores ofertas en {country}",
     "noDeals": "Todavía no hay ofertas disponibles para tu ubicación. Vuelve pronto.",
-    "viewAllDeals": "Ver todas las ofertas"
+    "viewAllDeals": "Ver todas las ofertas",
+    "loadMore": "Cargar más ofertas",
+    "loadingMore": "Cargando más ofertas…",
+    "showingCount": "{shown} de {total} ofertas",
+    "browseWithFilters": "Filtrar y ordenar"
   },
   "categories": {
     "heading": "Explorar por categoría",
@@ -139,7 +143,8 @@
     "maxPrice": "Precio máximo",
     "shop": "Tienda",
     "allShops": "Todas las tiendas",
-    "sortRandom": "Aleatorio"
+    "sortRandom": "Aleatorio",
+    "sortFeatured": "Destacadas"
   },
   "geo": {
     "promptTitle": "¿Mostrar ofertas cerca de ti?",

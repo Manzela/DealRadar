@@ -12,7 +12,11 @@
     "heroCta": "Søg",
     "topDeals": "Bedste tilbud i {country}",
     "noDeals": "Der er endnu ingen tilbud for din placering. Kom snart tilbage.",
-    "viewAllDeals": "Se alle tilbud"
+    "viewAllDeals": "Se alle tilbud",
+    "loadMore": "Indlæs flere tilbud",
+    "loadingMore": "Indlæser flere tilbud…",
+    "showingCount": "{shown} af {total} tilbud",
+    "browseWithFilters": "Filtrer og sorter"
   },
   "categories": {
     "heading": "Gennemse efter kategori",
@@ -139,7 +143,8 @@
     "maxPrice": "Maksimumspris",
     "shop": "Butik",
     "allShops": "Alle butikker",
-    "sortRandom": "Tilfældig"
+    "sortRandom": "Tilfældig",
+    "sortFeatured": "Udvalgte"
   },
   "geo": {
     "promptTitle": "Vis tilbud i nærheden?",

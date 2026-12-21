@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getDealBySlug, getRelatedDealPool } from '@/lib/db/deals.repo';
 import { enrichDealCards } from '@/lib/db/deal-index.repo';
+import { getJoinedProgrammeKpis, resolveMerchantBranding } from '@/lib/db/programmes.repo';
 import { supabaseConfigured } from '@/lib/db/supabase';
 import { resolveVerifiedOffer } from '@/lib/offers/resolve-verified-offer';
 import { loadFreshMerchantPromotionsForPdp } from '@/lib/offers/voucher-hub-cache';
@@ -26,7 +27,9 @@ import { RelatedDeals } from '@/components/deals/RelatedDeals';
 import { SponsoredBadge } from '@/components/deals/SponsoredBadge';
 import { VoucherBox } from '@/components/deals/VoucherBox';
 import { DealGoButton } from '@/components/deals/DealGoButton';
+import { MerchantLogo } from '@/components/deals/MerchantLogo';
 import { WebMcpBridge } from '@/components/deals/WebMcpBridge';
+import { displayShopName } from '@/lib/utils/shop';
 import { productGallery } from '@/lib/utils/product-details';
 import { sanitizeDescriptionHtml } from '@/lib/utils/description-render';
 import { renderableAttrs } from '@/lib/utils/renderable-attrs';
@@ -159,7 +162,7 @@ export default async function DealDetailPage({ params }: Props) {
   const tCat = await getTranslations('categories');
 
   const advId = deal.merchantId || (deal.productId.match(/^awin:[A-Z]{2}:adv(\d+):/)?.[1] ?? null);
-  const [history, relatedPool, rawPromotions] = await Promise.all([
+  const [history, relatedPool, rawPromotions, joinedKpis] = await Promise.all([
     supabaseConfigured()
       ? getHistory(deal.productId, deal.currency)
       : getHistory(deal.productId, deal.currency).catch(() => []),
@@ -169,7 +172,14 @@ export default async function DealDetailPage({ params }: Props) {
         ? getMerchantPromotionsForPdpRequest(advId)
         : getMerchantPromotionsForPdpRequest(advId).catch(() => [])
       : Promise.resolve([]),
+    getJoinedProgrammeKpis(),
   ]);
+  const merchantBranding = resolveMerchantBranding(joinedKpis, {
+    advertiserId: advId,
+    productId: deal.productId,
+    shopName: deal.shopName,
+  });
+  const shopLogoUrl = deal.shopLogoUrl || merchantBranding.logoUrl;
   const renderNowMs = Date.now();
   const renderNow = new Date(renderNowMs);
   const promotions = rawPromotions.filter((p) => {
@@ -366,28 +376,38 @@ export default async function DealDetailPage({ params }: Props) {
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         {/* Real multi-image gallery (full-res merchant photos), as the retired modal had. */}
-        <DealGallery
-          images={gallery}
-          alt={deal.productName}
-          badge={
-            deal.discountPercent > 0 ? (
-              <Badge variant="deal" className="absolute left-4 top-4 text-lg">
-                {formatDiscount(deal.discountPercent)}
-              </Badge>
-            ) : (
-              // Not discounted right now (2026-08-02 policy) — honest neutral
-              // chip instead of a "-0%" pseudo-deal.
-              <Badge variant="sponsored" className="absolute left-4 top-4 text-lg">
-                {t('regularPrice')}
-              </Badge>
-            )
-          }
-        />
+        <div className="min-w-0">
+          <DealGallery
+            images={gallery}
+            alt={deal.productName}
+            badge={
+              deal.discountPercent > 0 ? (
+                <Badge variant="deal" className="absolute left-4 top-4 text-lg">
+                  {formatDiscount(deal.discountPercent)}
+                </Badge>
+              ) : (
+                // Not discounted right now (2026-08-02 policy) — honest neutral
+                // chip instead of a "-0%" pseudo-deal.
+                <Badge variant="sponsored" className="absolute left-4 top-4 text-lg">
+                  {t('regularPrice')}
+                </Badge>
+              )
+            }
+          />
+        </div>
 
-        <div className="flex flex-col justify-between">
+        <div className="flex min-w-0 flex-col justify-between">
           <div>
-            <div className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent-hover">{deal.shopName}</div>
-            <h1 className="mb-4 text-2xl font-bold text-zinc-900 md:text-3xl">{deal.productName}</h1>
+            <div className="mb-3 flex flex-wrap items-center gap-2.5">
+              <MerchantLogo name={deal.shopName} logoUrl={shopLogoUrl} size="sm" />
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-zinc-900">{displayShopName(deal.shopName)}</div>
+                {merchantBranding.displayHost && (
+                  <div className="text-xs text-zinc-500">{merchantBranding.displayHost}</div>
+                )}
+              </div>
+            </div>
+            <h1 className="mb-4 break-words text-2xl font-bold text-zinc-900 md:text-3xl">{deal.productName}</h1>
 
             {/* [FR-SEO-1/FR-ING-13] hidden (sold-out/gone per the verifier) still
                 renders 200 with the last-known price, but flagged clearly instead

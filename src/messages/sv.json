@@ -12,7 +12,11 @@
     "heroCta": "Sök",
     "topDeals": "Bästa erbjudandena i {country}",
     "noDeals": "Inga erbjudanden för din plats ännu. Kom tillbaka snart.",
-    "viewAllDeals": "Visa alla erbjudanden"
+    "viewAllDeals": "Visa alla erbjudanden",
+    "loadMore": "Visa fler erbjudanden",
+    "loadingMore": "Laddar fler erbjudanden…",
+    "showingCount": "{shown} av {total} erbjudanden",
+    "browseWithFilters": "Filtrera och sortera"
   },
   "categories": {
     "heading": "Bläddra efter kategori",
@@ -139,7 +143,8 @@
     "maxPrice": "Högsta pris",
     "shop": "Butik",
     "allShops": "Alla butiker",
-    "sortRandom": "Slumpmässigt"
+    "sortRandom": "Slumpmässigt",
+    "sortFeatured": "Utvalda"
   },
   "geo": {
     "promptTitle": "Visa erbjudanden nära dig?",

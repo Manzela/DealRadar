@@ -20,7 +20,15 @@ import { displayShopName } from '@/lib/utils/shop';
 const SELECT_CLS = 'h-10 w-full rounded-lg border border-zinc-200 bg-white px-2 text-sm';
 const LABEL_CLS = 'mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-400';
 
-export function FilterBar({ brands, shops = [] }: { brands: string[]; shops?: string[] }) {
+export function FilterBar({
+  brands,
+  shops = [],
+  defaultSort = 'discount',
+}: {
+  brands: string[];
+  shops?: string[];
+  defaultSort?: 'featured' | 'discount';
+}) {
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
@@ -45,8 +53,9 @@ export function FilterBar({ brands, shops = [] }: { brands: string[]; shops?: st
 
   // How many refinements are active — shown on the collapsed button so a
   // filtered result list is never a mystery.
+  const currentSort = params.get('sort') ?? defaultSort;
   const activeCount =
-    (params.get('sort') && params.get('sort') !== 'discount' ? 1 : 0) +
+    (params.get('sort') && params.get('sort') !== defaultSort ? 1 : 0) +
     (params.get('brand') ? 1 : 0) +
     (params.get('shop') ? 1 : 0) +
     (Number(params.get('minDiscount')) > 0 ? 1 : 0) +
@@ -77,10 +86,11 @@ export function FilterBar({ brands, shops = [] }: { brands: string[]; shops?: st
             <label htmlFor="f-sort" className={LABEL_CLS}>{t('filters.sort')}</label>
             <select
               id="f-sort"
-              value={params.get('sort') ?? 'discount'}
+              value={currentSort}
               onChange={(e) => setParam('sort', e.target.value)}
               className={SELECT_CLS}
             >
+              <option value="featured">{t('filters.sortFeatured')}</option>
               <option value="discount">{t('filters.sortDiscount')}</option>
               <option value="price-asc">{t('filters.sortPriceAsc')}</option>
               <option value="price-desc">{t('filters.sortPriceDesc')}</option>

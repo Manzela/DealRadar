@@ -13,6 +13,7 @@ import {
   partitionMerchantVoucherPromotions,
 } from '@/lib/offers/voucher-hub';
 import { slugify } from '@/lib/utils/slug';
+import textSanitize from '../../../scripts/lib/text-sanitize.cjs';
 
 export const VOUCHER_HUB_PROMOS_REVALIDATE_SECONDS = 180;
 export const VOUCHER_HUB_SHOPS_REVALIDATE_SECONDS = 300;
@@ -97,7 +98,7 @@ function setBoundedTask<V>(map: Map<string, V>, key: string, value: V): void {
 }
 
 function clampCompactTitle(raw: string): string {
-  const trimmed = (raw || '').trim();
+  const trimmed = textSanitize.cleanDisplayText(raw || '');
   const maybeWellFormed = (trimmed as string & { toWellFormed?: () => string }).toWellFormed;
   const safe = typeof maybeWellFormed === 'function' ? maybeWellFormed.call(trimmed) : trimmed;
   if (safe.length <= 320) return safe;

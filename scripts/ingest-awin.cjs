@@ -30,6 +30,7 @@ const { normalizeEnhancedRow } = require('./lib/enhanced-feed.cjs');
 const { makeAttrCollector, FillRates } = require('./lib/feed-attrs.cjs');
 const { normalizeBrand } = require('./lib/brand-normalize.cjs');
 const { repairMojibake } = require('./lib/text-encoding.cjs');
+const { cleanDisplayText } = require('./lib/text-sanitize.cjs');
 const { classifyCategory, advertiserCategory, nameOverrideCategory, isGiftCardProduct } = require('./lib/awin-category.cjs');
 const { isRestrictedProductText } = require('./lib/brand-safety.cjs');
 const { HIGH_EV_ALLOWLIST_CAPS, HIGH_EV_LEGACY_ALLOWLIST, matchAndUnlockAllowlistDeals } = require('./lib/promo-match.cjs');
@@ -472,7 +473,7 @@ function normalizeRow(
   { allowZeroDiscount = false, minZeroDiscountPrice = 80, now = new Date(), onInvalidProductId = null } = {},
 ) {
   if (g('in_stock').trim() !== '1') return null;            // only buyable items
-  const productName = g('product_name').trim();
+  const productName = cleanDisplayText(g('product_name'));
   if (isExpiredMhd(productName, now)) return null;           // drop expired MHD offers
   if (isGiftCardProduct(productName)) return null;
   if (isRestrictedProductText(productName)) return null;    // brand-safety restricted item (CBD, nicotine, adult)

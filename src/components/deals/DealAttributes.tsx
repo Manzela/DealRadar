@@ -6,6 +6,7 @@
  * The rating block renders ONLY with provenance (ratingSource, Q-5).
  */
 
+import { Star } from 'lucide-react';
 import { renderableAttrs } from '@/lib/utils/renderable-attrs';
 
 const SHIPPING_KEYS = ['delivery_cost', 'delivery_time', 'shipping', 'shipping_weight'] as const;
@@ -69,8 +70,9 @@ export function DealAttributes({ attrs, ratingValue, ratingCount, ratingSource, 
       {hasRating && (
         <section data-block="rating" className="mt-10 border-t border-zinc-100 pt-8">
           <h2 className="mb-4 text-lg font-semibold text-zinc-900">{ratingTitle}</h2>
-          <p className="text-sm text-zinc-900">
-            <span aria-hidden>★</span> {ratingValue!.toFixed(1)}
+          <p className="flex items-center gap-1 text-sm text-zinc-900">
+            <Star className="h-4 w-4 fill-accent text-accent" aria-hidden />
+            <span>{ratingValue!.toFixed(1)}</span>
             {ratingCount != null && <span className="text-zinc-500"> ({ratingCount})</span>}
             {/* Provenance is part of the honesty contract [Q-5]: second-hand
                 ratings are labeled as the merchant's, never presented as ours. */}

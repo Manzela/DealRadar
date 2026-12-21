@@ -4,11 +4,15 @@ import { DealGrid } from '@/components/deals/DealGrid';
 import { FilterBar } from '@/components/search/FilterBar';
 import { Pagination } from '@/components/search/Pagination';
 import { HealthDisclaimer } from '@/components/legal/HealthDisclaimer';
-import { queryDealsPaged, distinctBrands, distinctShops, type DealFilters } from '@/lib/db/deals.repo';
+import { countDeals, queryDealsPaged, distinctBrands, distinctShops, type DealFilters } from '@/lib/db/deals.repo';
+import { getJoinedProgrammeKpis } from '@/lib/db/programmes.repo';
+import { getFeaturedDealPool } from '@/lib/offers/featured-deals';
+import { rankDealsByYield } from '@/lib/utils/deal-yield';
+import { formatCount } from '@/lib/utils/format';
 import { randomSeed } from '@/lib/utils/rng';
 import { parseLocationCookie, LOCATION_COOKIE } from '@/lib/geo/resolve';
 import { resolveActiveCountry } from '@/lib/geo/countries';
-import { CATEGORY_SLUGS, type CategorySlug } from '@/lib/providers/types';
+import { CATEGORY_SLUGS, type CategorySlug, type NormalizedDeal } from '@/lib/providers/types';
 import { CATEGORIES } from '@/lib/categories';
 import { categoryTerm } from '@/lib/categories-i18n';
 
@@ -57,7 +61,7 @@ export default async function SearchPage({
   const anyTerms = deptNode ? [...(deptNode.children ?? []), deptNode.name] : undefined;
 
   const requestedPage = Math.max(1, Math.floor(toNum(one(sp.page)) ?? 1));
-  const sort = (one(sp.sort) as DealFilters['sort']) ?? 'discount';
+  const sort = (one(sp.sort) as DealFilters['sort']) ?? 'featured';
   // sort:'random': pin a seed so pagination continues ONE shuffle; a fresh
   // visit (no seed in the URL) rolls a new one — different deals every entry.
   const seed = sort === 'random' ? Math.floor(toNum(one(sp.seed)) ?? randomSeed()) : undefined;
@@ -73,17 +77,69 @@ export default async function SearchPage({
     minPrice: toNum(one(sp.minPrice)),
     maxPrice: toNum(one(sp.maxPrice)),
     anyTerms,
-    sort,
+    sort: sort === 'featured' ? 'discount' : sort,
     seed,
     limit: PAGE_SIZE,
     offset: (requestedPage - 1) * PAGE_SIZE,
   };
 
-  const [{ deals, total }, brands, shops] = await Promise.all([
-    queryDealsPaged(filters),
-    distinctBrands(country, category),
-    distinctShops(country, category),
-  ]);
+  const isUnfilteredFeatured =
+    sort === 'featured' &&
+    !filters.q &&
+    !filters.category &&
+    !filters.brand &&
+    !filters.shop &&
+    !filters.anyTerms &&
+    filters.minDiscountPercent === undefined &&
+    filters.minPrice === undefined &&
+    filters.maxPrice === undefined;
+
+  let deals: NormalizedDeal[];
+  let total: number;
+  let brands: string[];
+  let shops: string[];
+
+  if (isUnfilteredFeatured) {
+    const [poolRes, totalCatalog, b, s] = await Promise.all([
+      getFeaturedDealPool(country, loc?.city ?? null, false),
+      countDeals(country),
+      distinctBrands(country, category),
+      distinctShops(country, category),
+    ]);
+    brands = b;
+    shops = s;
+    total = Math.max(totalCatalog, poolRes.deals.length);
+    const offset = (requestedPage - 1) * PAGE_SIZE;
+    if (offset < poolRes.deals.length) {
+      deals = poolRes.deals.slice(offset, offset + PAGE_SIZE);
+      if (deals.length < PAGE_SIZE) {
+        const seen = new Set(poolRes.deals.map((d) => d.productId));
+        const extra = await queryDealsPaged({ ...filters, offset: 0, limit: PAGE_SIZE });
+        for (const d of extra.deals) {
+          if (deals.length >= PAGE_SIZE) break;
+          if (!seen.has(d.productId)) deals.push(d);
+        }
+      }
+    } else {
+      const paged = await queryDealsPaged({ ...filters, offset });
+      deals = paged.deals;
+      total = paged.total;
+    }
+  } else {
+    const [paged, b, s, kpis] = await Promise.all([
+      queryDealsPaged(filters),
+      distinctBrands(country, category),
+      distinctShops(country, category),
+      sort === 'featured' ? getJoinedProgrammeKpis() : Promise.resolve(undefined),
+    ]);
+    brands = b;
+    shops = s;
+    total = paged.total;
+    deals =
+      sort === 'featured'
+        ? rankDealsByYield(paged.deals, { kpiMap: kpis, diversify: false, tieBreakByDiscount: true })
+        : paged.deals;
+  }
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages); // repo clamps the data the same way
@@ -99,7 +155,7 @@ export default async function SearchPage({
   return (
     <div>
       {category === 'health' && <HealthDisclaimer />}
-      <FilterBar brands={brands} shops={shops} />
+      <FilterBar brands={brands} shops={shops} defaultSort="featured" />
       <section aria-live="polite">
         <h1 className="mb-6 text-xl font-semibold tracking-tight">
           {filters.q
@@ -107,7 +163,7 @@ export default async function SearchPage({
             : deptNode
               ? t('resultsFor', { q: categoryTerm(deptNode.name, locale) })
               : t('allResults')}
-          <span className="ml-2 text-sm font-normal text-zinc-400">({total})</span>
+          <span className="ml-2 text-sm font-normal tabular-nums text-zinc-400">({formatCount(total, locale)})</span>
         </h1>
         {deals.length > 0 ? (
           <DealGrid deals={deals} listName="search_results" />

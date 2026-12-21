@@ -14,6 +14,9 @@ import { resolveActiveCountry } from '@/lib/geo/countries';
 import { CATEGORY_SLUGS, type CategorySlug, type CountryCode } from '@/lib/providers/types';
 import { localizedAlternates } from '@/lib/seo/alternates';
 import { siteUrl } from '@/lib/utils/site-url';
+import { formatCount } from '@/lib/utils/format';
+import { getJoinedProgrammeKpis } from '@/lib/db/programmes.repo';
+import { rankDealsByYield } from '@/lib/utils/deal-yield';
 
 export const dynamic = 'force-dynamic';
 
@@ -134,14 +137,19 @@ export default async function CategoryPage({
 
   const hasFacets = FACET_PARAMS.some((k) => Boolean(one(sp[k])));
   const dealsPromise = hasFacets
-    ? queryDealsPaged(filters)
+    ? queryDealsPaged({ ...filters, sort: sort === 'featured' ? 'discount' : sort })
     : getDefaultCategoryPage(country, loc?.city ?? '', category, requestedPage);
 
-  const [{ deals, total }, brands, shops] = await Promise.all([
+  const [{ deals: rawDeals, total }, brands, shops, kpis] = await Promise.all([
     dealsPromise,
     distinctBrands(country, category),
     distinctShops(country, category),
+    sort === 'featured' ? getJoinedProgrammeKpis() : Promise.resolve(undefined),
   ]);
+  const deals =
+    sort === 'featured'
+      ? rankDealsByYield(rawDeals, { kpiMap: kpis, diversify: false, tieBreakByDiscount: true })
+      : rawDeals;
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages); // repo clamps the data the same way
@@ -172,7 +180,7 @@ export default async function CategoryPage({
       <section aria-live="polite">
         <h1 className="mb-6 text-xl font-semibold tracking-tight">
           {t(category)}
-          <span className="ml-2 text-sm font-normal text-zinc-400">({total})</span>
+          <span className="ml-2 text-sm font-normal tabular-nums text-zinc-400">({formatCount(total, locale)})</span>
         </h1>
         {deals.length > 0 ? (
           <DealGrid deals={deals} listName={`category_${category}`} />

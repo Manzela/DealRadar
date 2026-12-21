@@ -1,6 +1,7 @@
 import { DealCard } from './DealCard';
 import { TrackViewItemList } from '@/components/analytics/TrackView';
 import { gaItem } from '@/lib/analytics/items';
+import { getJoinedProgrammeKpis, resolveMerchantBranding } from '@/lib/db/programmes.repo';
 import { toDealCardData } from '@/lib/deals/card-data';
 import { isEmailDeliveryConfigured } from '@/lib/email/config';
 import { resolveCardVouchers } from '@/lib/offers/card-vouchers';
@@ -8,9 +9,8 @@ import type { NormalizedDeal } from '@/lib/providers/types';
 
 /**
  * Crawlable related-deals grid for PDP internal linking (`T-SEO-7`) and
- * unavailable-deal conversion rescue. Expects pre-enriched deals; voucher
- * resolution reads the same cached merchant promotions as the PDP itself and
- * cards receive only the explicit card projection.
+ * unavailable-deal conversion rescue. Uses 3 columns inside the max-w-4xl PDP
+ * container (~277px/card) so buttons, price history, and disclosures never cramp.
  */
 export async function RelatedDeals({
   deals,
@@ -21,9 +21,10 @@ export async function RelatedDeals({
   title: string;
   listName: string;
 }) {
-  if (deals.length === 0) return null;
+  const visible = deals.slice(0, 6);
+  if (visible.length === 0) return null;
   const headingId = `${listName}-heading`;
-  const vouchers = await resolveCardVouchers(deals);
+  const [vouchers, kpis] = await Promise.all([resolveCardVouchers(visible), getJoinedProgrammeKpis()]);
   const alertsAvailable = isEmailDeliveryConfigured();
 
   return (
@@ -35,16 +36,25 @@ export async function RelatedDeals({
       <h2 id={headingId} className="mb-4 text-lg font-semibold text-zinc-900">
         {title}
       </h2>
-      <TrackViewItemList listName={listName} items={deals.map(gaItem)} />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {deals.map((deal) => (
-          <DealCard
-            key={deal.productId}
-            deal={toDealCardData(deal, vouchers.get(deal.productId) ?? null)}
-            listName={listName}
-            alertsAvailable={alertsAvailable}
-          />
-        ))}
+      <TrackViewItemList listName={listName} items={visible.map(gaItem)} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((deal) => {
+          const logoUrl =
+            deal.shopLogoUrl ||
+            resolveMerchantBranding(kpis, {
+              advertiserId: deal.merchantId,
+              productId: deal.productId,
+              shopName: deal.shopName,
+            }).logoUrl;
+          return (
+            <DealCard
+              key={deal.productId}
+              deal={toDealCardData(logoUrl ? { ...deal, shopLogoUrl: logoUrl } : deal, vouchers.get(deal.productId) ?? null)}
+              listName={listName}
+              alertsAvailable={alertsAvailable}
+            />
+          );
+        })}
       </div>
     </section>
   );

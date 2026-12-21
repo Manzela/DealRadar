@@ -12,7 +12,7 @@ import { Radar, Ticket } from 'lucide-react';
 export function Header() {
   const t = useTranslations('footer');
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-100 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
         <Link href="/" className="flex shrink-0 items-center gap-1.5" aria-label="DealRadar — home">
           <Radar className="h-6 w-6 text-accent" aria-hidden />
