@@ -190,7 +190,10 @@ describe('count formatting and layout regression guards', () => {
 
     const search = fs.readFileSync(path.join(ROOT, 'src/app/[locale]/search/page.tsx'), 'utf8');
     const category = fs.readFileSync(path.join(ROOT, 'src/app/[locale]/category/[slug]/page.tsx'), 'utf8');
+    const gutscheine = fs.readFileSync(path.join(ROOT, 'src/app/[locale]/gutscheine/page.tsx'), 'utf8');
     expect(search).toContain('formatCount(total, locale)');
     expect(category).toContain('formatCount(total, locale)');
+    expect(gutscheine).toContain('grid grid-cols-1 gap-4 sm:grid-cols-2');
+    expect(gutscheine).toContain('min-w-0 flex-col justify-between overflow-hidden');
   });
 });

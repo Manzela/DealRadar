@@ -54,7 +54,7 @@ export default async function VouchersDirectoryPage({ params }: Props) {
           })}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {merchants.map((m) => {
             const branding = resolveMerchantBranding(kpis, {
               advertiserId: m.advertiserId,
@@ -64,10 +64,10 @@ export default async function VouchersDirectoryPage({ params }: Props) {
               <Link
                 key={m.slug}
                 href={`/${params.locale}/gutscheine/${m.slug}`}
-                className="group flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 transition-all hover:border-accent/50 hover:shadow-card"
+                className="group flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-zinc-200 bg-white p-4 transition-all hover:border-accent/50 hover:shadow-card sm:p-5"
               >
-                <div className="flex items-start gap-3.5">
-                  <MerchantLogo name={m.name} logoUrl={branding.logoUrl} size="md" />
+                <div className="flex min-w-0 items-start gap-3">
+                  <MerchantLogo name={m.name} logoUrl={branding.logoUrl} size="md" className="w-16 sm:w-24" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
